@@ -41,6 +41,10 @@ For a Focus called **Work**, make a shortcut named `Set Focus: Work`:
    - Method: **POST**
    - Request Body: **JSON** with two Text fields: `mode` = `Work`, `event` = `on`
 
+Here is the finished shortcut for a Focus called **Personal** (swap in your own Focus name for `mode`, the Focus actions and the shortcut name):
+
+<img src="docs/set-focus-shortcut.png" alt="A basic Set Focus: Personal shortcut" width="420">
+
 Then create an automation: **When Work Is Turned On → run `Set Focus: Work`**. This reports the Focus to Indigo however it was turned on (Control Centre, iPhone, a schedule, Sleep...).
 
 The shortcut name can be changed with the **Shortcut name template** setting, or per device with **Shortcut override**.
