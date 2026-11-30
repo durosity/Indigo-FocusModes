@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Actions>
+	<Action id="setFocus" deviceFilter="self.focusMode">
+		<Name>Set Focus</Name>
+		<CallbackMethod>setFocusAction</CallbackMethod>
+	</Action>
+	<Action id="focusOff">
+		<Name>Turn Focus Off</Name>
+		<CallbackMethod>focusOffAction</CallbackMethod>
+	</Action>
+	<Action id="applyDefault">
+		<Name>Apply Default Focus</Name>
+		<CallbackMethod>applyDefaultAction</CallbackMethod>
+	</Action>
+	<Action id="resyncFocus">
+		<Name>Check Current Focus</Name>
+		<CallbackMethod>resyncFocusAction</CallbackMethod>
+	</Action>
+</Actions>

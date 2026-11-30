@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Focus Modes</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.durosity.indigoplugin.focusmodes</string>
+	<key>CFBundleName</key>
+	<string>Focus Modes</string>
+	<key>CFBundleVersion</key>
+	<string>2026.11.30.011</string>
+	<key>GithubRepo</key>
+	<string>Indigo-FocusModes</string>
+	<key>GithubUser</key>
+	<string>Durosity</string>
+	<key>IwsApiVersion</key>
+	<string>1.0.0</string>
+	<key>PluginVersion</key>
+	<string>2026.11.30.011</string>
+	<key>ServerApiVersion</key>
+	<string>3.0</string>
+</dict>
+</plist>

@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<PluginConfig>
+	<Field id="listenHeader" type="label">
+		<Label>Shortcuts listener</Label>
+	</Field>
+	<Field id="port" type="textfield" defaultValue="8765">
+		<Label>Port:</Label>
+	</Field>
+	<Field id="bindAddress" type="textfield" defaultValue="127.0.0.1">
+		<Label>Bind address:</Label>
+	</Field>
+	<Field id="bindHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+		<Label>127.0.0.1 accepts requests from this Mac only. Restarts the listener when changed.</Label>
+	</Field>
+	<Field id="sep1" type="separator"/>
+	<Field id="deviceHeader" type="label">
+		<Label>Devices</Label>
+	</Field>
+	<Field id="deviceNameTemplate" type="textfield" defaultValue="Focus Mode - {name}">
+		<Label>Focus device name:</Label>
+	</Field>
+	<Field id="deviceNameHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+		<Label>{name} is replaced with the Focus name, e.g. "Focus Mode - Work". Used when the plugin creates a Focus device; existing devices are not renamed.</Label>
+	</Field>
+	<Field id="mainDeviceName" type="textfield" defaultValue="Focus Mode">
+		<Label>Current Focus device name:</Label>
+	</Field>
+	<Field id="autoCreateBase" type="checkbox" defaultValue="true">
+		<Label>Core devices:</Label>
+		<Description>Automatically create the Current Focus device, and the Off device once the first Focus device exists</Description>
+	</Field>
+	<Field id="autoCreate" type="checkbox" defaultValue="true">
+		<Label>Unknown Focus:</Label>
+		<Description>Automatically create a device when an unknown Focus is reported</Description>
+	</Field>
+	<Field id="sepDev" type="separator"/>
+	<Field id="shortcutHeader" type="label">
+		<Label>Shortcuts the plugin runs</Label>
+	</Field>
+	<Field id="shortcutTemplate" type="textfield" defaultValue="Set Focus: {name}">
+		<Label>Shortcut name template:</Label>
+	</Field>
+	<Field id="getFocusShortcut" type="textfield" defaultValue="Get Current Focus">
+		<Label>Get current Focus shortcut:</Label>
+	</Field>
+	<Field id="getFocusHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+		<Label>A shortcut that outputs the name of the active Focus as text (or "None"). The plugin runs it to find out the real Focus.</Label>
+	</Field>
+	<Field id="syncOnStartup" type="checkbox" defaultValue="true">
+		<Label>Startup:</Label>
+		<Description>Check the current Focus when the plugin starts</Description>
+	</Field>
+	<Field id="recheckMinutes" type="textfield" defaultValue="0">
+		<Label>Recheck every (minutes):</Label>
+	</Field>
+	<Field id="recheckHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+		<Label>Also run the Get Current Focus shortcut on this schedule, to catch any change that Shortcuts didn't report. 0 means only at startup.</Label>
+	</Field>
+	<Field id="offShortcut" type="textfield" defaultValue="Set Focus: Off">
+		<Label>Focus off shortcut:</Label>
+	</Field>
+	<Field id="confirmTimeout" type="textfield" defaultValue="10">
+		<Label>Confirmation timeout (s):</Label>
+	</Field>
+	<Field id="confirmHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+		<Label>After the plugin runs a shortcut, how long to wait for macOS to report the change before logging an error.</Label>
+	</Field>
+	<Field id="sep2" type="separator"/>
+	<Field id="endHeader" type="label">
+		<Label>When a Focus ends</Label>
+	</Field>
+	<Field id="endDelay" type="textfield" defaultValue="5">
+		<Label>End delay (s):</Label>
+	</Field>
+	<Field id="switchWindow" type="textfield" defaultValue="3">
+		<Label>Switch window (s):</Label>
+	</Field>
+	<Field id="endHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+		<Label>End delay: how long a Focus must stay off before "none" is recorded (and the default applied). A new Focus turning on in that time cancels it. Switch window: an "off" without a Focus name arriving this soon after an "on" is treated as the old Focus finishing, and ignored.</Label>
+	</Field>
+	<Field id="useDefault" type="checkbox" defaultValue="false">
+		<Label>Default Focus:</Label>
+		<Description>Set a default Focus when none is active</Description>
+	</Field>
+	<Field id="defaultDevice" type="menu" visibleBindingId="useDefault" visibleBindingValue="true">
+		<Label>Default is:</Label>
+		<List class="self" method="focusDeviceList" dynamicReload="true"/>
+	</Field>
+	<Field id="sep3" type="separator"/>
+	<Field id="showDebugInfo" type="checkbox" defaultValue="false">
+		<Label>Debug:</Label>
+		<Description>Enable debug logging</Description>
+	</Field>
+</PluginConfig>

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<MenuItems>
+	<MenuItem id="createDefaults">
+		<Name>Create Current Focus and Off Devices</Name>
+		<CallbackMethod>createDefaultDevices</CallbackMethod>
+	</MenuItem>
+	<MenuItem id="resyncFocus">
+		<Name>Check Current Focus Now</Name>
+		<CallbackMethod>resyncFocusMenu</CallbackMethod>
+	</MenuItem>
+	<MenuItem id="showSetup">
+		<Name>Show Shortcut Setup in Log</Name>
+		<CallbackMethod>showShortcutSetup</CallbackMethod>
+	</MenuItem>
+	<MenuItem id="checkShortcuts">
+		<Name>Check Shortcuts Exist</Name>
+		<CallbackMethod>checkShortcutsMenu</CallbackMethod>
+	</MenuItem>
+</MenuItems>

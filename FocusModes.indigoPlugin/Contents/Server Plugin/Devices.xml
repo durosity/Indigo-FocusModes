@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<Devices>
+	<Device type="custom" id="focusMain">
+		<Name>Current Focus</Name>
+		<ConfigUI>
+			<Field id="infoLabel" type="label">
+				<Label>Reports which macOS Focus is active. You only need one of these. The per-Focus on/off devices are kept in sync with it.</Label>
+			</Field>
+		</ConfigUI>
+		<States>
+			<State id="currentFocus">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Current Focus</TriggerLabel>
+				<ControlPageLabel>Current Focus</ControlPageLabel>
+			</State>
+			<State id="currentFocusKey">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Current Focus (lowercase)</TriggerLabel>
+				<ControlPageLabel>Current Focus (lowercase)</ControlPageLabel>
+			</State>
+			<State id="previousFocus">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Previous Focus</TriggerLabel>
+				<ControlPageLabel>Previous Focus</ControlPageLabel>
+			</State>
+			<State id="focusActive">
+				<ValueType boolType="YesNo">Boolean</ValueType>
+				<TriggerLabel>Focus Active</TriggerLabel>
+				<ControlPageLabel>Focus Active</ControlPageLabel>
+			</State>
+			<State id="lastChanged">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Last Changed</TriggerLabel>
+				<ControlPageLabel>Last Changed</ControlPageLabel>
+			</State>
+			<State id="minutesSinceChange">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Minutes Since Change</TriggerLabel>
+				<ControlPageLabel>Minutes Since Change</ControlPageLabel>
+			</State>
+		</States>
+		<UiDisplayStateId>currentFocus</UiDisplayStateId>
+	</Device>
+	<Device type="relay" id="focusMode">
+		<Name>Focus Mode</Name>
+		<ConfigUI>
+			<Field id="focusName" type="textfield">
+				<Label>Focus name:</Label>
+			</Field>
+			<Field id="focusNameHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+				<Label>Exactly as macOS names it (case doesn't matter), e.g. Personal or Do Not Disturb.</Label>
+			</Field>
+			<Field id="shortcutName" type="textfield">
+				<Label>Shortcut override:</Label>
+			</Field>
+			<Field id="shortcutNameHelp" type="label" fontSize="small" fontColor="darkgray" alignWithControl="true">
+				<Label>Optional. Leave blank to use the shortcut name template from the plugin settings.</Label>
+			</Field>
+		</ConfigUI>
+	</Device>
+	<Device type="relay" id="focusOff">
+		<Name>Focus Off</Name>
+		<ConfigUI>
+			<Field id="infoLabel" type="label">
+				<Label>On when no Focus is active. Turning it on runs the Focus off shortcut from the plugin settings. You only need one of these.</Label>
+			</Field>
+		</ConfigUI>
+	</Device>
+</Devices>
