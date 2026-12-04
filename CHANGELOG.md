@@ -2,6 +2,10 @@
 
 Versions follow the Indigo Plugin Store format (max 8 characters), e.g. `1.00.0`.
 
+## 1.00.1
+
+- Added `CFBundleURLTypes` to `Info.plist`, as required by the Indigo Plugin Store. No functional changes
+
 ## 1.00.0 - Initial release
 
 First public release of Focus Modes. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the full feature list.

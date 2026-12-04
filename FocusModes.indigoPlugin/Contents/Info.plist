@@ -8,8 +8,15 @@
 	<string>com.durosity.indigoplugin.focusmodes</string>
 	<key>CFBundleName</key>
 	<string>Focus Modes</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>https://github.com/durosity/Indigo-FocusModes</string>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
-	<string>1.00.0</string>
+	<string>1.00.1</string>
 	<key>GithubRepo</key>
 	<string>Indigo-FocusModes</string>
 	<key>GithubUser</key>
@@ -17,7 +24,7 @@
 	<key>IwsApiVersion</key>
 	<string>1.0.0</string>
 	<key>PluginVersion</key>
-	<string>1.00.0</string>
+	<string>1.00.1</string>
 	<key>ServerApiVersion</key>
 	<string>3.0</string>
 </dict>
