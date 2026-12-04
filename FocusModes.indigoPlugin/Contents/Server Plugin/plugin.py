@@ -41,7 +41,7 @@ DEFAULT_MAIN_NAME = "Focus Mode"
 
 
 class FocusRequestHandler(BaseHTTPRequestHandler):
-    server_version = "IndigoFocusModes/2026.11.30.011"
+    server_version = "IndigoFocusModes/1.00.0"
 
     def log_message(self, fmt, *args):
         self.server.plugin.logger.debug(f"HTTP {self.address_string()}: {fmt % args}")

@@ -1,4 +1,4 @@
-## Focus Modes 2026.11.30.011
+## Focus Modes 1.00.0
 
 First public release. Focus Modes mirrors the macOS Focus state into Indigo, and lets Indigo change it, using Shortcuts as the single source of truth. There is no polling of Apple's Focus files and no Full Disk Access requirement.
 

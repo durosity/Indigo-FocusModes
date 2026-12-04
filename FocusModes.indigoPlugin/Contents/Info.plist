@@ -9,7 +9,7 @@
 	<key>CFBundleName</key>
 	<string>Focus Modes</string>
 	<key>CFBundleVersion</key>
-	<string>2026.11.30.011</string>
+	<string>1.00.0</string>
 	<key>GithubRepo</key>
 	<string>Indigo-FocusModes</string>
 	<key>GithubUser</key>
@@ -17,7 +17,7 @@
 	<key>IwsApiVersion</key>
 	<string>1.0.0</string>
 	<key>PluginVersion</key>
-	<string>2026.11.30.011</string>
+	<string>1.00.0</string>
 	<key>ServerApiVersion</key>
 	<string>3.0</string>
 </dict>
