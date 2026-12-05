@@ -16,7 +16,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>1.0</string>
+	<string>1.0.0</string>
 	<key>GithubRepo</key>
 	<string>Indigo-FocusModes</string>
 	<key>GithubUser</key>
