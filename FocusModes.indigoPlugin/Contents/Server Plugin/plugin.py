@@ -41,7 +41,7 @@ DEFAULT_MAIN_NAME = "Focus Mode"
 
 
 class FocusRequestHandler(BaseHTTPRequestHandler):
-    server_version = "IndigoFocusModes/1.00.1"
+    server_version = "IndigoFocusModes/1.00.2"
 
     def log_message(self, fmt, *args):
         self.server.plugin.logger.debug(f"HTTP {self.address_string()}: {fmt % args}")
@@ -57,7 +57,10 @@ class FocusRequestHandler(BaseHTTPRequestHandler):
     def _handle_focus(self, data):
         plugin = self.server.plugin
         try:
-            result = plugin.handle_event(data.get("mode"), data.get("event"))
+            src = str(data.get("source") or "").strip()
+            result = plugin.handle_event(
+                data.get("mode"), data.get("event"), f"reported by Shortcuts ({src})" if src else None
+            )
         except Exception as exc:
             plugin.logger.exception("Error handling Focus event")
             self._reply(500, {"ok": False, "error": str(exc)})
@@ -119,6 +122,9 @@ class Plugin(indigo.PluginBase):
         self.pending_key = None
         self.last_on_time = 0.0
         self.unknown_warned = set()
+        self.pending_reason = None
+        self.change_times = []
+        self.last_flap_warning = None
         self.create_lock = threading.Lock()
         self.sync_lock = threading.Lock()
         self.last_sync = time.monotonic()
@@ -350,8 +356,8 @@ class Plugin(indigo.PluginBase):
                 "lastChanged": self.last_change.strftime(TIME_FMT) if self.last_change else None,
             }
 
-    def handle_event(self, mode, event):
-        """Called by the HTTP listener for each report from Shortcuts."""
+    def handle_event(self, mode, event, source=None):
+        """Called by the HTTP listener for each report from Shortcuts. `source` says where it came from."""
         event = str(event or "on").strip().lower()
         name = str(mode or "").strip()
         key = self._key(name)
@@ -372,10 +378,11 @@ class Plugin(indigo.PluginBase):
                     was_active = self.current_key is not None
                     self.logger.debug(f"'{name}' reported as a Focus; treating it as Focus off")
                     if was_active:
-                        self._on_end_timer(gen)
+                        self._on_end_timer(gen, f"{source or 'reported by Shortcuts'}: '{name}' means Focus off", waited=False)
                     return {"ok": True, "changed": was_active, "current": None}
                 self._cancel_end_timer()
                 self.last_on_time = time.monotonic()
+                requested_by = self.pending_reason if self.pending_key == key else None
                 if self.pending_key == key:
                     self._clear_pending()
                 if key == self.current_key:
@@ -387,8 +394,9 @@ class Plugin(indigo.PluginBase):
                         self.unknown_warned.add(key)
                         self.logger.warning(f"No Focus Mode device exists for '{name}'. The Current Focus device will show it, but no on/off device will turn on. Create one, or enable automatic creation in the plugin settings.")
                 previous = self.current_name
+                detail = self._origin(requested_by, source) + self._since_last_change()
                 self._set_current(canonical, key)
-                self.logger.info(f"Focus changed: {previous or 'None'} -> {canonical}")
+                self.logger.info(f"Focus changed: {previous or 'None'} -> {canonical} ({detail})")
                 return {"ok": True, "changed": True, "current": canonical}
 
             if event == "off":
@@ -400,10 +408,41 @@ class Plugin(indigo.PluginBase):
                 if not key and (time.monotonic() - self.last_on_time) < self._float_pref("switchWindow", 3.0):
                     self.logger.debug("'off' arrived right after an 'on'; treated as the old Focus ending")
                     return {"ok": True, "changed": False, "current": self.current_name}
-                self._start_end_timer()
+                self._start_end_timer(source or "reported by Shortcuts")
                 return {"ok": True, "changed": False, "current": self.current_name, "ending": True}
 
         return {"ok": False, "error": f"unknown event '{event}' (use 'on' or 'off')"}
+
+    @staticmethod
+    def _fmt_elapsed(seconds):
+        seconds = int(max(0, seconds))
+        if seconds < 60:
+            return f"{seconds}s"
+        if seconds < 3600:
+            return f"{seconds // 60}m {seconds % 60}s"
+        return f"{seconds // 3600}h {(seconds % 3600) // 60}m"
+
+    def _since_last_change(self):
+        if self.last_change is None:
+            return ""
+        return f"; {self._fmt_elapsed((datetime.now() - self.last_change).total_seconds())} since the last change"
+
+    @staticmethod
+    def _origin(requested_by, source):
+        if requested_by:
+            return f"requested by Indigo: {requested_by}; confirmed by Shortcuts"
+        return source or "reported by Shortcuts"
+
+    def _note_change(self):
+        """Warn if Focus keeps changing, which usually means two things are fighting over it."""
+        now = time.monotonic()
+        self.change_times = [t for t in self.change_times if now - t < 120] + [now]
+        if len(self.change_times) >= 4 and (self.last_flap_warning is None or now - self.last_flap_warning > 300):
+            self.last_flap_warning = now
+            self.logger.warning(
+                f"Focus has changed {len(self.change_times)} times in the last 2 minutes. A shortcut, automation or "
+                f"Indigo action may be switching it back and forth. Check the lines above for what triggered each change"
+            )
 
     def _set_current(self, name, key):
         previous = self.current_name
@@ -412,6 +451,7 @@ class Plugin(indigo.PluginBase):
         self.current_name = name
         if changed:
             self.last_change = datetime.now()
+            self._note_change()
         self._apply_state(previous, changed)
         return changed
 
@@ -457,16 +497,16 @@ class Plugin(indigo.PluginBase):
             self.end_timer.cancel()
             self.end_timer = None
 
-    def _start_end_timer(self):
+    def _start_end_timer(self, reason="reported by Shortcuts"):
         self._cancel_end_timer()
         gen = self.end_gen
         delay = self._float_pref("endDelay", 5.0)
-        self.end_timer = threading.Timer(delay, self._on_end_timer, args=(gen,))
+        self.end_timer = threading.Timer(delay, self._on_end_timer, args=(gen, reason))
         self.end_timer.daemon = True
         self.end_timer.start()
-        self.logger.debug(f"Focus appears to have ended; waiting {delay:g}s for a replacement")
+        self.logger.debug(f"Focus appears to have ended ({reason}); waiting {delay:g}s for a replacement")
 
-    def _on_end_timer(self, gen):
+    def _on_end_timer(self, gen, reason="reported by Shortcuts", waited=True):
         with self.lock:
             if gen != self.end_gen:
                 return
@@ -474,17 +514,22 @@ class Plugin(indigo.PluginBase):
             if self.current_key is None:
                 return
             previous = self.current_name
+            detail = reason
+            if waited:
+                detail += f"; no replacement within {self._float_pref('endDelay', 5.0):g}s"
+            detail += self._since_last_change()
             self._set_current(None, None)
-            self.logger.info(f"Focus ended: {previous} -> None")
+            self.logger.info(f"Focus ended: {previous} -> None ({detail})")
             default = self._default_device()
         if default is not None:
             self.logger.info(f"No Focus active; applying default '{default.pluginProps.get('focusName')}'")
-            self._request_focus(default, "default")
+            self._request_focus(default, "the default Focus, applied because no Focus was active")
 
     # ------------------------------------------- requesting changes from Indigo
 
     def _clear_pending(self):
         self.pending_key = None
+        self.pending_reason = None
         self.confirm_gen += 1
         if self.confirm_timer is not None:
             self.confirm_timer.cancel()
@@ -502,13 +547,13 @@ class Plugin(indigo.PluginBase):
                 return
             self._clear_pending()
             self.pending_key = key
+            self.pending_reason = reason
             gen = self.confirm_gen
             timeout = self._float_pref("confirmTimeout", 10.0)
             self.confirm_timer = threading.Timer(timeout, self._on_confirm_timeout, args=(gen, name))
             self.confirm_timer.daemon = True
             self.confirm_timer.start()
-        self.logger.debug(f"Requesting Focus '{name}' ({reason})")
-        self._run_shortcut_async(self._shortcut_for(dev))
+        self._run_shortcut_async(self._shortcut_for(dev), reason)
 
     def _on_confirm_timeout(self, gen, name):
         with self.lock:
@@ -534,9 +579,10 @@ class Plugin(indigo.PluginBase):
                     f"Turn on a different Focus instead, or disable the default in the plugin settings."
                 )
                 return
-        self._run_shortcut_async(self._off_shortcut())
+        self._run_shortcut_async(self._off_shortcut(), f"'{dev.name}' turned off in Indigo")
 
-    def _run_shortcut_async(self, shortcut):
+    def _run_shortcut_async(self, shortcut, reason=""):
+        self.logger.info(f"Running shortcut '{shortcut}'" + (f" ({reason})" if reason else ""))
         threading.Thread(target=self._run_shortcut, args=(shortcut,), name="FocusShortcut", daemon=True).start()
 
     def _run_shortcut(self, shortcut):
@@ -564,12 +610,12 @@ class Plugin(indigo.PluginBase):
             if dev.onState:
                 self.logger.debug("No Focus is active already")
             else:
-                self._run_shortcut_async(self._off_shortcut())
+                self._run_shortcut_async(self._off_shortcut(), f"'{dev.name}' turned on in Indigo")
             return
         # Turning "Off" off means turning a Focus on; only meaningful with a default
         default = self._default_device()
         if default is not None:
-            self._request_focus(default, "Indigo")
+            self._request_focus(default, f"'{dev.name}' turned off in Indigo, so the default Focus was requested")
         else:
             self.logger.info(f"'{dev.name}' can't be turned off directly; turn on a Focus instead")
 
@@ -581,29 +627,29 @@ class Plugin(indigo.PluginBase):
         if dev.deviceTypeId != "focusMode":
             return
         if act == indigo.kDeviceAction.TurnOn:
-            self._request_focus(dev, "Indigo")
+            self._request_focus(dev, f"'{dev.name}' turned on in Indigo")
         elif act == indigo.kDeviceAction.TurnOff:
             self._request_off(dev)
         elif act == indigo.kDeviceAction.Toggle:
             if dev.onState:
                 self._request_off(dev)
             else:
-                self._request_focus(dev, "Indigo")
+                self._request_focus(dev, f"'{dev.name}' turned on in Indigo")
         elif act == indigo.kDeviceAction.RequestStatus:
             self.logger.info(f"{dev.name} is {'on' if dev.onState else 'off'}")
 
     def setFocusAction(self, action, dev):
-        self._request_focus(dev, "action")
+        self._request_focus(dev, f"action 'Set Focus' for '{dev.name}'")
 
     def focusOffAction(self, action):
-        self._run_shortcut_async(self._off_shortcut())
+        self._run_shortcut_async(self._off_shortcut(), "action 'Turn Focus Off'")
 
     def applyDefaultAction(self, action):
         default = self._default_device()
         if default is None:
             self.logger.warning("No default Focus is configured in the plugin settings")
             return
-        self._request_focus(default, "action")
+        self._request_focus(default, "action 'Apply Default Focus'")
 
     # ------------------------------------------------------------- validation
 
@@ -774,14 +820,14 @@ class Plugin(indigo.PluginBase):
                 gen = self.end_gen
                 was_active = self.current_key is not None
             if was_active:
-                self._on_end_timer(gen)  # records "none" and applies the default, if set
+                self._on_end_timer(gen, f"Get Current Focus check ({reason}) found no Focus", waited=False)
             else:
                 default = self._default_device()
                 if default is not None:
                     self.logger.info(f"No Focus active; applying default '{default.pluginProps.get('focusName')}'")
-                    self._request_focus(default, "resync")
+                    self._request_focus(default, f"the default Focus, applied because the Get Current Focus check ({reason}) found no Focus")
         else:
-            self.handle_event(value, "on")
+            self.handle_event(value, "on", source=f"Get Current Focus check ({reason})")
 
     def _delayed_startup_sync(self):
         time.sleep(6)

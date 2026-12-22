@@ -1,6 +1,13 @@
-## Focus Modes 1.00.1
+## Focus Modes 1.00.2
 
-**Fix:** `Info.plist` now includes `CFBundleURLTypes`, which the Indigo Plugin Store requires. There are no functional changes since 1.00.0, the first public release.
+**Better logging, to help find what is changing your Focus:**
+
+- Every Focus change in the Indigo log now says what caused it and how long since the previous change, e.g. `Focus changed: Sleep -> Personal (reported by Shortcuts; 22s since the last change)`. Changes the plugin asked for itself say `requested by Indigo: ...; confirmed by Shortcuts`
+- Every shortcut the plugin runs is logged with the reason, so you can tell whether the plugin or something else is switching Focus
+- A warning is logged when Focus changes 4 or more times in 2 minutes, which usually means two shortcuts or automations are fighting over it
+- Shortcuts can add an optional `source` field to their report (e.g. `"source": "Personal shortcut"`); it appears in the log line
+
+Also includes the 1.00.1 fix (`CFBundleURLTypes` in `Info.plist`, required by the Indigo Plugin Store).
 
 Focus Modes mirrors the macOS Focus state into Indigo, and lets Indigo change it, using Shortcuts as the single source of truth. There is no polling of Apple's Focus files and no Full Disk Access requirement.
 

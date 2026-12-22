@@ -108,7 +108,7 @@ Shortcuts has no trigger for "no Focus is active", only for each Focus turning o
 
 | Request | Body | Effect |
 | --- | --- | --- |
-| `POST /focus` | `{"mode": "Work", "event": "on"}` | Work is now the active Focus |
+| `POST /focus` | `{"mode": "Work", "event": "on"}` | Work is now the active Focus. An optional `"source": "..."` field is added to the log line |
 | `POST /focus` | `{"event": "off"}` | A Focus has ended (after the end delay, none is active) |
 | `POST /focus` | `{"mode": "Work", "event": "off"}` | Work ended. Ignored if Work isn't the current Focus |
 | `GET /status` | | Current state as JSON |
@@ -123,6 +123,8 @@ Shortcuts has no trigger for "no Focus is active", only for each Focus turning o
 | `No Focus Mode device exists for 'X'` | Auto-create is off. Turn it on, or add the device by hand |
 | `Shortcut '...' not found` | Run **Check Shortcuts Exist** and fix the name or the setting |
 | `Could not read the current Focus` | The `Get Current Focus` shortcut failed. Run it from the Shortcuts app to see why |
+
+Each Focus change is logged with what caused it, and every shortcut the plugin runs is logged with the reason. If Focus keeps switching back and forth, read those lines: `reported by Shortcuts` means a shortcut or automation changed it (the plugin only reports it), while `requested by Indigo` means the plugin asked for it. The plugin also warns when Focus changes 4 or more times in 2 minutes.
 
 Turn on **Debug** in the plugin settings for a full trace of every report and request.
 
